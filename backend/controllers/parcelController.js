@@ -66,6 +66,27 @@ async function bookParcel(req, res, next) {
 }
 
 /**
+ * GET /api/v1/parcels
+ * Agent-only listing of all parcels sorted newest first with origin hub and customer info.
+ */
+async function getAllParcels(req, res, next) {
+  try {
+    const parcels = await Parcel.find()
+      .sort({ createdAt: -1 })
+      .populate('originHubId', 'name city')
+      .populate('customerId', 'name email');
+
+    return res.status(200).json({
+      success: true,
+      count: parcels.length,
+      data: parcels,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+/**
  * GET /api/v1/parcels/my
  * Lists logged-in customer's parcels sorted newest first with origin hub details populated.
  */
@@ -175,6 +196,7 @@ async function updateParcelStatus(req, res, next) {
 
 module.exports = {
   bookParcel,
+  getAllParcels,
   getMyParcels,
   cancelParcel,
   updateParcelStatus,
