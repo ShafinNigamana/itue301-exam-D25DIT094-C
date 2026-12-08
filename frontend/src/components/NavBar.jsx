@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import SwiftParcelLogo from './SwiftParcelLogo';
 
 export default function NavBar() {
   const { customer, token, role, logout } = useAuth();
@@ -28,13 +29,7 @@ export default function NavBar() {
       <nav className="sp-navbar" aria-label="Primary Navigation">
         <div className="sp-nav-inner">
           <Link to={token ? (role === 'agent' ? '/agent' : '/my-parcels') : '/'} className="sp-brand">
-            <div className="sp-brand-mark" aria-hidden="true">
-              SP
-            </div>
-            <div>
-              <p className="sp-brand-title">SwiftParcel</p>
-              <span className="sp-brand-sub">Courier Booking &amp; Tracking</span>
-            </div>
+            <SwiftParcelLogo />
           </Link>
 
           <div className="sp-nav-links">
