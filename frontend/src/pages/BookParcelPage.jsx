@@ -1,19 +1,54 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-
-const SAMPLE_HUBS = [
-  { _id: 'hub-amd', name: 'Ahmedabad Central Hub', city: 'Ahmedabad', isOperational: true },
-  { _id: 'hub-vad', name: 'Vadodara Express Hub', city: 'Vadodara', isOperational: true },
-  { _id: 'hub-srt', name: 'Surat South Hub', city: 'Surat', isOperational: true },
-];
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { apiRequest } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 export default function BookParcelPage() {
-  const [originHubId, setOriginHubId] = useState(SAMPLE_HUBS[0]._id);
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const [hubs, setHubs] = useState([]);
+  const [hubsLoading, setHubsLoading] = useState(true);
+  const [originHubId, setOriginHubId] = useState('');
   const [destinationCity, setDestinationCity] = useState('');
   const [weightKg, setWeightKg] = useState('2');
   const [serviceType, setServiceType] = useState('express');
+
+  const [submitting, setSubmitting] = useState(false);
   const [bookingResult, setBookingResult] = useState(null);
   const [formError, setFormError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+
+    async function fetchHubs() {
+      setHubsLoading(true);
+      try {
+        const res = await apiRequest('/hubs');
+        if (active && res.ok && Array.isArray(res.data?.data)) {
+          const hubList = res.data.data;
+          setHubs(hubList);
+          const firstOperational = hubList.find((h) => h.isOperational) || hubList[0];
+          if (firstOperational) {
+            setOriginHubId(firstOperational._id);
+          }
+        }
+      } catch {
+        if (active) {
+          setFormError('Unable to load regional hubs. Please ensure the backend server is running.');
+        }
+      } finally {
+        if (active) {
+          setHubsLoading(false);
+        }
+      }
+    }
+
+    fetchHubs();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Derived purely during render — never stored in separate state
   const numericWeight = Number(weightKg);
@@ -23,10 +58,15 @@ export default function BookParcelPage() {
     ? Math.round(basePlusWeight * (serviceType === 'express' ? 1.5 : 1))
     : 0;
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setFormError('');
+    setBookingResult(null);
 
+    if (!originHubId) {
+      setFormError('Please select an origin hub.');
+      return;
+    }
     if (!destinationCity.trim()) {
       setFormError('Please enter a destination city.');
       return;
@@ -36,14 +76,37 @@ export default function BookParcelPage() {
       return;
     }
 
-    const previewTrackingId = `SP${Date.now()}1024`;
-    setBookingResult({
-      trackingId: previewTrackingId,
-      destinationCity: destinationCity.trim(),
-      weightKg: numericWeight,
-      serviceType,
-      charge: estimatedCharge,
-    });
+    setSubmitting(true);
+    try {
+      const res = await apiRequest('/parcels', {
+        method: 'POST',
+        token,
+        body: {
+          originHubId,
+          destinationCity: destinationCity.trim(),
+          weightKg: numericWeight,
+          serviceType,
+        },
+      });
+
+      if (res.status === 401) {
+        logout();
+        navigate('/', { replace: true });
+        return;
+      }
+
+      if (!res.ok) {
+        setFormError(res.data?.message || 'Unable to book parcel. Please check your inputs.');
+        return;
+      }
+
+      setBookingResult(res.data.data);
+      setDestinationCity('');
+    } catch {
+      setFormError('Network error while booking parcel. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -52,7 +115,7 @@ export default function BookParcelPage() {
         <div>
           <span className="sp-banner-kicker">Courier Dispatch Counter</span>
           <h1>Book a New Parcel</h1>
-          <p>Select an operational origin hub, enter parcel metrics, and preview your live tariff estimate.</p>
+          <p>Select an operational origin hub, enter parcel metrics, and confirm your server-verified tariff.</p>
         </div>
         <Link to="/my-parcels" className="sp-btn sp-btn-outline">
           View My Parcels
@@ -63,7 +126,7 @@ export default function BookParcelPage() {
         <section className="sp-card">
           <div className="sp-card-header-strip">
             <h2>Shipment Details</h2>
-            <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>All fields required</span>
+            <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>Connected to MongoDB</span>
           </div>
 
           <form onSubmit={handleSubmit} style={{ padding: '1.5rem' }}>
@@ -71,8 +134,11 @@ export default function BookParcelPage() {
 
             {bookingResult && (
               <div className="sp-alert sp-alert-success">
-                Booking preview generated! Tracking ID: <strong>{bookingResult.trackingId}</strong> (Charge: ₹
-                {bookingResult.charge})
+                Parcel booked! Server Tracking ID: <strong>{bookingResult.trackingId}</strong> (Verified Charge: ₹
+                {bookingResult.charge}).{' '}
+                <Link to="/my-parcels" style={{ textDecoration: 'underline', fontWeight: 700 }}>
+                  Track in My Parcels
+                </Link>
               </div>
             )}
 
@@ -85,13 +151,20 @@ export default function BookParcelPage() {
                 className="sp-select"
                 value={originHubId}
                 onChange={(e) => setOriginHubId(e.target.value)}
+                disabled={hubsLoading}
                 required
               >
-                {SAMPLE_HUBS.map((hub) => (
-                  <option key={hub._id} value={hub._id}>
-                    {hub.name} — {hub.city}
-                  </option>
-                ))}
+                {hubsLoading ? (
+                  <option value="">Loading regional hubs…</option>
+                ) : hubs.length === 0 ? (
+                  <option value="">No hubs found (run backend seed)</option>
+                ) : (
+                  hubs.map((hub) => (
+                    <option key={hub._id} value={hub._id}>
+                      {hub.name} ({hub.city}) {!hub.isOperational ? '— [Non-Operational]' : ''}
+                    </option>
+                  ))
+                )}
               </select>
             </div>
 
@@ -142,8 +215,13 @@ export default function BookParcelPage() {
               </select>
             </div>
 
-            <button type="submit" className="sp-btn sp-btn-primary" style={{ width: '100%' }}>
-              Confirm Parcel Booking
+            <button
+              type="submit"
+              className="sp-btn sp-btn-primary"
+              style={{ width: '100%' }}
+              disabled={submitting || hubsLoading}
+            >
+              {submitting ? 'Booking Parcel…' : 'Confirm Parcel Booking'}
             </button>
           </form>
         </section>
@@ -152,7 +230,10 @@ export default function BookParcelPage() {
         <aside className="sp-card">
           <div className="sp-card-header-strip">
             <h3>Live Tariff Estimator</h3>
-            <span className="sp-express-tag" style={{ background: serviceType === 'express' ? 'var(--sp-accent)' : '#334155' }}>
+            <span
+              className="sp-express-tag"
+              style={{ background: serviceType === 'express' ? 'var(--sp-accent)' : '#334155' }}
+            >
               {serviceType.toUpperCase()}
             </span>
           </div>

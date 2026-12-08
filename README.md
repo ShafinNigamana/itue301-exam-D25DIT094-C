@@ -91,7 +91,14 @@ npm run dev
 2. It does not reach Level 3 because JSON responses do not embed HATEOAS hypermedia links (`_links`) to drive client state transitions.
 
 ### Bundle Size Comparison — Lazy Loading Evidence (Task 2)
-- Pending Task 2 implementation and build measurement.
+Measured with `npm run build` (`vite build`) before and after converting `AgentPanel` in `src/App.jsx` to `React.lazy(() => import('./pages/AgentPanel'))` with `<Suspense>`:
+
+| Build Configuration | Main JS Bundle Size | Lazy Chunk (`AgentPanel`) |
+| :--- | :---: | :---: |
+| **Before Lazy Loading** (eager import) | `211.09 kB` (`gzip: 67.69 kB`) | None (bundled into `index-*.js`) |
+| **After Lazy Loading** (`React.lazy` + `Suspense`) | `209.38 kB` (`gzip: 67.60 kB`) | `3.40 kB` (`gzip: 1.43 kB`, `AgentPanel-*.js`) |
+
+*Note:* Extracting `AgentPanel` into its own async chunk prevents customers from downloading agent-only tools on initial load; the `AgentPanel-*.js` chunk is fetched only when an authenticated `agent` visits `/agent`.
 
 ### In-Memory Cache Response Times (Task 5)
 Measured locally against `GET /api/v1/hubs` (cache invalidated between MISS runs via `PATCH /api/v1/hubs/:id`):

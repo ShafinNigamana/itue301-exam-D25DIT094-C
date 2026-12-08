@@ -1,36 +1,96 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
   const { customer, token, role, login, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState('aarav@swiftparcel.com');
-  const [name, setName] = useState('Aarav Patel');
-  const [selectedRole, setSelectedRole] = useState('customer');
+  const [mode, setMode] = useState('login');
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    setSuccessMsg('');
+    setSubmitting(true);
 
-    if (!email.trim()) {
-      setError('Please enter your email address.');
-      return;
+    try {
+      if (mode === 'register') {
+        const regRes = await apiRequest('/auth/register', {
+          method: 'POST',
+          body: { name, email, password, phone },
+        });
+
+        if (!regRes.ok) {
+          setError(regRes.data?.message || 'Registration failed. Please check your details.');
+          return;
+        }
+
+        // Auto-login newly registered customer
+        const loginRes = await apiRequest('/auth/login', {
+          method: 'POST',
+          body: { email, password },
+        });
+
+        if (!loginRes.ok || !loginRes.data?.token) {
+          setSuccessMsg('Account created! Please sign in with your credentials.');
+          setMode('login');
+          return;
+        }
+
+        login({
+          customer: loginRes.data.customer,
+          token: loginRes.data.token,
+          role: loginRes.data.customer.role,
+        });
+        navigate('/my-parcels');
+        return;
+      }
+
+      const res = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: { email, password },
+      });
+
+      if (!res.ok || !res.data?.token) {
+        setError(res.data?.message || 'Invalid email or password.');
+        return;
+      }
+
+      const loggedUser = res.data.customer;
+      login({
+        customer: loggedUser,
+        token: res.data.token,
+        role: loggedUser.role,
+      });
+
+      navigate(loggedUser.role === 'agent' ? '/agent' : '/my-parcels');
+    } catch {
+      setError('Unable to reach SwiftParcel server. Ensure backend is running.');
+    } finally {
+      setSubmitting(false);
     }
+  }
 
-    login({
-      customer: {
-        name: name.trim() || 'SwiftParcel User',
-        email: email.trim().toLowerCase(),
-        role: selectedRole,
-      },
-      token: 'task1-preview-token',
-      role: selectedRole,
-    });
-
-    navigate(selectedRole === 'agent' ? '/agent' : '/my-parcels');
+  function fillDemoCredentials(type) {
+    setMode('login');
+    setError('');
+    setSuccessMsg('');
+    if (type === 'agent') {
+      setEmail('agent@swiftparcel.com');
+      setPassword('Agent@123');
+    } else {
+      setEmail('aarav@swiftparcel.com');
+      setPassword('Customer@123');
+    }
   }
 
   return (
@@ -87,7 +147,6 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Institutional Notice Board Card inspired by CHARUSAT Announcements */}
           <div className="sp-card">
             <div className="sp-card-header-strip">
               <h3>Dispatch Circular &amp; Tariff Policy</h3>
@@ -111,11 +170,52 @@ export default function LoginPage() {
           </div>
         </section>
 
-        {/* Right Sign-In Card */}
+        {/* Right Authentication Card */}
         <section className="sp-card">
           <div className="sp-card-header-strip">
-            <h2>{token ? 'Active Session' : 'SwiftParcel Portal Login'}</h2>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>v1.0 Portal</span>
+            <h2>{token ? 'Active Session' : mode === 'login' ? 'SwiftParcel Sign In' : 'Create Customer Account'}</h2>
+            {!token && (
+              <div style={{ display: 'flex', gap: '0.4rem' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('login');
+                    setError('');
+                  }}
+                  style={{
+                    border: '1px solid rgba(255,255,255,0.4)',
+                    background: mode === 'login' ? 'var(--sp-accent)' : 'transparent',
+                    color: '#ffffff',
+                    padding: '0.25rem 0.65rem',
+                    borderRadius: '6px',
+                    fontSize: '0.76rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Login
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode('register');
+                    setError('');
+                  }}
+                  style={{
+                    border: '1px solid rgba(255,255,255,0.4)',
+                    background: mode === 'register' ? 'var(--sp-accent)' : 'transparent',
+                    color: '#ffffff',
+                    padding: '0.25rem 0.65rem',
+                    borderRadius: '6px',
+                    fontSize: '0.76rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Register
+                </button>
+              </div>
+            )}
           </div>
 
           <div style={{ padding: '1.5rem' }}>
@@ -126,14 +226,18 @@ export default function LoginPage() {
                   <strong style={{ textTransform: 'uppercase' }}>{role}</strong>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-                  <Link to="/book" className="sp-btn sp-btn-primary">
-                    Book a Parcel
-                  </Link>
-                  <Link to="/my-parcels" className="sp-btn sp-btn-royal">
-                    View My Parcels
-                  </Link>
+                  {role !== 'agent' && (
+                    <>
+                      <Link to="/book" className="sp-btn sp-btn-primary">
+                        Book a Parcel
+                      </Link>
+                      <Link to="/my-parcels" className="sp-btn sp-btn-royal">
+                        View My Parcels
+                      </Link>
+                    </>
+                  )}
                   {role === 'agent' && (
-                    <Link to="/agent" className="sp-btn sp-btn-outline">
+                    <Link to="/agent" className="sp-btn sp-btn-royal">
                       Open Agent Panel
                     </Link>
                   )}
@@ -145,20 +249,39 @@ export default function LoginPage() {
             ) : (
               <form onSubmit={handleSubmit}>
                 {error && <div className="sp-alert sp-alert-error">{error}</div>}
+                {successMsg && <div className="sp-alert sp-alert-success">{successMsg}</div>}
 
-                <div className="sp-form-group">
-                  <label className="sp-label" htmlFor="login-name">
-                    Full Name
-                  </label>
-                  <input
-                    id="login-name"
-                    type="text"
-                    className="sp-input"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter your name"
-                  />
-                </div>
+                {mode === 'register' && (
+                  <>
+                    <div className="sp-form-group">
+                      <label className="sp-label" htmlFor="reg-name">
+                        Full Name
+                      </label>
+                      <input
+                        id="reg-name"
+                        type="text"
+                        className="sp-input"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Enter your full name"
+                        required
+                      />
+                    </div>
+                    <div className="sp-form-group">
+                      <label className="sp-label" htmlFor="reg-phone">
+                        Phone Number
+                      </label>
+                      <input
+                        id="reg-phone"
+                        type="tel"
+                        className="sp-input"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="9876543210"
+                      />
+                    </div>
+                  </>
+                )}
 
                 <div className="sp-form-group">
                   <label className="sp-label" htmlFor="login-email">
@@ -176,33 +299,60 @@ export default function LoginPage() {
                 </div>
 
                 <div className="sp-form-group">
-                  <label className="sp-label" htmlFor="login-role">
-                    Portal Role (Task 1 Preview)
+                  <label className="sp-label" htmlFor="login-password">
+                    Password
                   </label>
-                  <select
-                    id="login-role"
-                    className="sp-select"
-                    value={selectedRole}
-                    onChange={(e) => {
-                      const nextRole = e.target.value;
-                      setSelectedRole(nextRole);
-                      if (nextRole === 'agent') {
-                        setName('SwiftParcel Agent');
-                        setEmail('agent@swiftparcel.com');
-                      } else {
-                        setName('Aarav Patel');
-                        setEmail('aarav@swiftparcel.com');
-                      }
-                    }}
-                  >
-                    <option value="customer">Customer</option>
-                    <option value="agent">Delivery Agent</option>
-                  </select>
+                  <input
+                    id="login-password"
+                    type="password"
+                    className="sp-input"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter password"
+                    required
+                  />
                 </div>
 
-                <button type="submit" className="sp-btn sp-btn-primary" style={{ width: '100%' }}>
-                  Enter SwiftParcel Portal
+                <button type="submit" className="sp-btn sp-btn-primary" style={{ width: '100%' }} disabled={submitting}>
+                  {submitting
+                    ? 'Authenticating…'
+                    : mode === 'login'
+                    ? 'Sign In to SwiftParcel'
+                    : 'Create Customer Account'}
                 </button>
+
+                <div
+                  style={{
+                    marginTop: '1.15rem',
+                    paddingTop: '1rem',
+                    borderTop: '1px solid var(--sp-border)',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem',
+                  }}
+                >
+                  <span style={{ fontSize: '0.78rem', color: 'var(--sp-muted)' }}>Quick-fill seeded demo:</span>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button
+                      type="button"
+                      className="sp-btn sp-btn-outline"
+                      style={{ padding: '0.32rem 0.65rem', fontSize: '0.76rem' }}
+                      onClick={() => fillDemoCredentials('customer')}
+                    >
+                      Customer
+                    </button>
+                    <button
+                      type="button"
+                      className="sp-btn sp-btn-outline"
+                      style={{ padding: '0.32rem 0.65rem', fontSize: '0.76rem' }}
+                      onClick={() => fillDemoCredentials('agent')}
+                    >
+                      Agent
+                    </button>
+                  </div>
+                </div>
               </form>
             )}
           </div>

@@ -27,7 +27,7 @@ export default function NavBar() {
 
       <nav className="sp-navbar" aria-label="Primary Navigation">
         <div className="sp-nav-inner">
-          <Link to={token ? '/my-parcels' : '/'} className="sp-brand">
+          <Link to={token ? (role === 'agent' ? '/agent' : '/my-parcels') : '/'} className="sp-brand">
             <div className="sp-brand-mark" aria-hidden="true">
               SP
             </div>
@@ -42,7 +42,7 @@ export default function NavBar() {
               {token ? 'Portal Home' : 'Login'}
             </Link>
 
-            {token && (
+            {token && role !== 'agent' && (
               <>
                 <Link to="/book" className={isActive('/book')}>
                   Book Parcel
@@ -50,12 +50,13 @@ export default function NavBar() {
                 <Link to="/my-parcels" className={isActive('/my-parcels')}>
                   My Parcels
                 </Link>
-                {role === 'agent' && (
-                  <Link to="/agent" className={isActive('/agent')}>
-                    Agent Panel
-                  </Link>
-                )}
               </>
+            )}
+
+            {token && role === 'agent' && (
+              <Link to="/agent" className={isActive('/agent')}>
+                Agent Panel
+              </Link>
             )}
 
             {token && (
@@ -64,7 +65,12 @@ export default function NavBar() {
                 <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--sp-navy)' }}>
                   {customer?.name || 'User'}
                 </span>
-                <button type="button" onClick={handleLogout} className="sp-btn sp-btn-outline" style={{ padding: '0.4rem 0.8rem', fontSize: '0.82rem' }}>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="sp-btn sp-btn-outline"
+                  style={{ padding: '0.4rem 0.8rem', fontSize: '0.82rem' }}
+                >
                   Logout
                 </button>
               </div>
