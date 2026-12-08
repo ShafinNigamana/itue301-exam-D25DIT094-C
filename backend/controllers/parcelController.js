@@ -1,7 +1,8 @@
+const Hub = require('../models/Hub');
 const Parcel = require('../models/Parcel');
 const { calculateParcelCharge } = require('../utils/chargeCalculator');
 
-const PARCEL_FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
+const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
 
 function generateTrackingId() {
   const randomDigits = Math.floor(1000 + Math.random() * 9000);
@@ -10,7 +11,7 @@ function generateTrackingId() {
 
 /**
  * POST /api/v1/parcels
- * Customer books a new parcel.
+ * Customer books a new parcel from an operational origin hub.
  */
 async function bookParcel(req, res, next) {
   try {
@@ -23,15 +24,25 @@ async function bookParcel(req, res, next) {
       });
     }
 
-    const charge = calculateParcelCharge(weightKg, serviceType);
+    const originHub = await Hub.findById(originHubId);
+    if (!originHub || !originHub.isOperational) {
+      return res.status(400).json({
+        success: false,
+        message: 'Origin hub does not exist or is not operational',
+      });
+    }
+
+    // Always compute charge server-side; ignore any charge supplied by client
+    const computedCharge = calculateParcelCharge(weightKg, serviceType);
+
     const parcel = await Parcel.create({
       trackingId: generateTrackingId(),
       customerId: req.user.id,
-      originHubId,
+      originHubId: originHub._id,
       destinationCity: destinationCity.trim(),
       weightKg,
       serviceType,
-      charge,
+      charge: computedCharge,
       status: 'booked',
     });
 
@@ -47,11 +58,14 @@ async function bookParcel(req, res, next) {
 
 /**
  * GET /api/v1/parcels/my
- * Lists parcels belonging to the authenticated customer.
+ * Lists logged-in customer's parcels sorted newest first with origin hub details populated.
  */
 async function getMyParcels(req, res, next) {
   try {
-    const parcels = await Parcel.find({ customerId: req.user.id }).sort({ createdAt: -1 });
+    const parcels = await Parcel.find({ customerId: req.user.id })
+      .sort({ createdAt: -1 })
+      .populate('originHubId', 'name city');
+
     return res.status(200).json({
       success: true,
       count: parcels.length,
@@ -64,7 +78,7 @@ async function getMyParcels(req, res, next) {
 
 /**
  * PATCH /api/v1/parcels/:id/cancel
- * Cancels a parcel owned by the authenticated customer (403 if not the owner).
+ * Owner-only cancellation, allowed only while parcel status is 'booked'.
  */
 async function cancelParcel(req, res, next) {
   try {
@@ -83,6 +97,13 @@ async function cancelParcel(req, res, next) {
       });
     }
 
+    if (parcel.status !== 'booked') {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot cancel parcel in '${parcel.status}' status; only 'booked' parcels can be cancelled`,
+      });
+    }
+
     parcel.status = 'cancelled';
     await parcel.save();
 
@@ -98,7 +119,8 @@ async function cancelParcel(req, res, next) {
 
 /**
  * PATCH /api/v1/parcels/:id/status
- * Agent moves a parcel to its next delivery status.
+ * Agent-only forward-only progression along FLOW:
+ * booked -> in-transit -> out-for-delivery -> delivered.
  */
 async function updateParcelStatus(req, res, next) {
   try {
@@ -110,30 +132,31 @@ async function updateParcelStatus(req, res, next) {
       });
     }
 
-    const currentIndex = PARCEL_FLOW.indexOf(parcel.status);
-    if (currentIndex === -1 || currentIndex >= PARCEL_FLOW.length - 1) {
+    const currentIndex = FLOW.indexOf(parcel.status);
+    if (currentIndex === -1 || currentIndex >= FLOW.length - 1) {
       return res.status(400).json({
         success: false,
-        message: `Cannot advance parcel from status '${parcel.status}'`,
+        message: `Parcel with status '${parcel.status}' cannot be advanced further`,
       });
     }
 
     const requestedStatus = req.body && req.body.status;
-    const nextStatus = requestedStatus || PARCEL_FLOW[currentIndex + 1];
+    const targetStatus = requestedStatus !== undefined ? requestedStatus : FLOW[currentIndex + 1];
+    const targetIndex = FLOW.indexOf(targetStatus);
 
-    if (nextStatus !== PARCEL_FLOW[currentIndex + 1]) {
+    if (targetIndex !== currentIndex + 1) {
       return res.status(400).json({
         success: false,
-        message: `Invalid status transition from '${parcel.status}' to '${nextStatus}'. Expected '${PARCEL_FLOW[currentIndex + 1]}'`,
+        message: `Invalid transition from '${parcel.status}' to '${targetStatus}'. Next allowed status is '${FLOW[currentIndex + 1]}'`,
       });
     }
 
-    parcel.status = nextStatus;
+    parcel.status = targetStatus;
     await parcel.save();
 
     return res.status(200).json({
       success: true,
-      message: `Parcel status updated to '${nextStatus}'`,
+      message: `Parcel status updated to '${targetStatus}'`,
       data: parcel,
     });
   } catch (err) {

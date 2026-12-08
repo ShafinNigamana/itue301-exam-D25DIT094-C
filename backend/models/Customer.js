@@ -13,6 +13,7 @@ const customerSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address'],
     },
     password: {
       type: String,
@@ -25,7 +26,10 @@ const customerSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['customer', 'agent', 'admin'],
+      enum: {
+        values: ['customer', 'agent', 'admin'],
+        message: 'Role must be customer, agent, or admin',
+      },
       default: 'customer',
     },
   },
