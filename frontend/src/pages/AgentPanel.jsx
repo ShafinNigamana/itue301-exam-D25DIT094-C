@@ -28,6 +28,7 @@ export default function AgentPanel() {
 
   const [parcels, setParcels] = useState([]);
   const [parcelsLoading, setParcelsLoading] = useState(true);
+  const [parcelsError, setParcelsError] = useState('');
   const [parcelFilter, setParcelFilter] = useState('All');
   const [updatingParcelId, setUpdatingParcelId] = useState(null);
   const [parcelFeedback, setParcelFeedback] = useState('');
@@ -41,6 +42,7 @@ export default function AgentPanel() {
 
     async function loadDashboard() {
       setParcelsLoading(true);
+      setParcelsError('');
       setHubsLoading(true);
 
       try {
@@ -60,7 +62,7 @@ export default function AgentPanel() {
         if (parcelsRes.ok && Array.isArray(parcelsRes.data?.data)) {
           setParcels(parcelsRes.data.data);
         } else {
-          setParcelFeedback('Unable to load consignments right now.');
+          setParcelsError('Unable to load consignments right now.');
         }
 
         if (hubsRes.ok && Array.isArray(hubsRes.data?.data)) {
@@ -70,7 +72,7 @@ export default function AgentPanel() {
         }
       } catch {
         if (active) {
-          setParcelFeedback('Network error loading dispatch dashboard.');
+          setParcelsError('Unable to load consignments right now.');
         }
       } finally {
         if (active) {
@@ -204,6 +206,10 @@ export default function AgentPanel() {
 
             {parcelsLoading ? (
               <p style={{ margin: 0, color: 'var(--sp-muted)' }}>Loading active consignments…</p>
+            ) : parcelsError ? (
+              <div className="sp-alert sp-alert-error" style={{ marginBottom: 0 }}>
+                {parcelsError}
+              </div>
             ) : visibleParcels.length === 0 ? (
               <p style={{ margin: 0, color: 'var(--sp-muted)' }}>
                 {parcels.length === 0

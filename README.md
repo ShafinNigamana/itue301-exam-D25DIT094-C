@@ -96,7 +96,7 @@ Measured with `npm run build` (`vite build`) before and after converting `AgentP
 | Build Configuration | Main JS Bundle Size | Lazy Chunk (`AgentPanel`) |
 | :--- | :---: | :---: |
 | **Before Lazy Loading** (eager import) | `220.34 kB` (`gzip: 69.57 kB`) | None (bundled into `index-*.js`) |
-| **After Lazy Loading** (`React.lazy` + `Suspense`) | `215.07 kB` (`gzip: 68.88 kB`) | `6.81 kB` (`gzip: 2.43 kB`, `AgentPanel-*.js`) |
+| **After Lazy Loading** (`React.lazy` + `Suspense`) | `215.07 kB` (`gzip: 68.88 kB`) | `6.92 kB` (`gzip: 2.46 kB`, `AgentPanel-*.js`) |
 
 *Note:* Extracting `AgentPanel` into its own async chunk prevents customers from downloading agent-only tools on initial load; the `AgentPanel-*.js` chunk is fetched only when an authenticated `agent` visits `/agent`.
 
