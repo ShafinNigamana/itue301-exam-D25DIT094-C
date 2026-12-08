@@ -1,8 +1,45 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import NavBar from './components/NavBar';
+import ProtectedRoute from './components/ProtectedRoute';
+import LoginPage from './pages/LoginPage';
+import BookParcelPage from './pages/BookParcelPage';
+import MyParcelsPage from './pages/MyParcelsPage';
+import AgentPanel from './pages/AgentPanel';
+
 export default function App() {
   return (
-    <main style={{ padding: '2rem', fontFamily: 'system-ui, sans-serif' }}>
-      <h1>SwiftParcel</h1>
-      <p>Frontend setup initialized.</p>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <NavBar />
+        <Routes>
+          <Route path="/" element={<LoginPage />} />
+          <Route
+            path="/book"
+            element={
+              <ProtectedRoute>
+                <BookParcelPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-parcels"
+            element={
+              <ProtectedRoute>
+                <MyParcelsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/agent"
+            element={
+              <ProtectedRoute>
+                <AgentPanel />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
