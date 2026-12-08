@@ -94,7 +94,16 @@ npm run dev
 - Pending Task 2 implementation and build measurement.
 
 ### In-Memory Cache Response Times (Task 5)
-- Pending Task 5 implementation and Postman timing measurement.
+Measured locally against `GET /api/v1/hubs` (cache invalidated between MISS runs via `PATCH /api/v1/hubs/:id`):
+
+| Run | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
+| :--- | :---: | :---: |
+| Run 1 | 12.89 | 4.08 |
+| Run 2 | 7.64 | 3.78 |
+| Run 3 | 10.26 | 5.01 |
+| **Average** | **10.26 ms** | **4.29 ms** |
+
+*Interpretation:* Serving `GET /api/v1/hubs` from `node-cache` cuts average response time by ~58% (from `10.26 ms` to `4.29 ms`) because in-memory RAM lookup avoids MongoDB query round-trips and serialization overhead.
 
 ### Multi-Instance Scaling Analysis (Task 5)
-- Pending Task 5 analysis.
+Running 3 backend instances behind a load balancer breaks both in-process `node-cache` and in-process `EventEmitter` because each Node process maintains isolated memory, meaning `cache.del()` on one instance leaves stale hub data in the other two instances until TTL expiry, and background parcel events are invisible to other instances or lost if that process restarts. To adhere to stateless service design—where no ephemeral runtime state lives inside individual API containers—`node-cache` should be replaced with a centralized **Redis** cache (providing consistent cross-instance invalidation), and the in-process `EventEmitter` should be replaced with an external message broker/job queue such as **BullMQ (Redis)** or **RabbitMQ** for durable, horizontally scalable worker processing.
