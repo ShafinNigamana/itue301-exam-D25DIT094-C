@@ -419,7 +419,7 @@ export default function LoginPage() {
               <strong className="font-display" style={{ display: 'block', fontSize: '1.05rem' }}>
                 Verified Origin Intake &amp; Transparent Pricing
               </strong>
-              <span style={{ fontSize: '0.84rem', color: '#dbeafe' }}>
+              <span style={{ fontSize: '0.84rem', color: '#e6f2f1' }}>
                 Every consignment originates from a verified operational hub with instant booking confirmation.
               </span>
             </div>
@@ -532,7 +532,7 @@ export default function LoginPage() {
               <strong className="font-display" style={{ display: 'block', fontSize: '1rem' }}>
                 Last-Mile Courier Dispatch
               </strong>
-              <span style={{ fontSize: '0.82rem', color: '#dbeafe' }}>
+              <span style={{ fontSize: '0.82rem', color: '#e6f2f1' }}>
                 Example: 2 kg Express parcel computes to (50 + 40) × 1.5 = ₹135.
               </span>
             </div>

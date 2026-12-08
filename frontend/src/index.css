@@ -1,20 +1,20 @@
 :root {
-  /* Institutional Royal Blue & Vermilion Accent Tokens */
-  --sp-royal: #1e3b8a;
-  --sp-blue: #0066b3;
-  --sp-navy: #0f2557;
-  --sp-accent: #f16126;
-  --sp-accent-hover: #d95018;
-  --sp-tint: #eef2ff;
-  --sp-border-tint: #d1d8ff;
-  --sp-success: #3db166;
-  --sp-bg: #f6f8fc;
+  /* Petrol Pine & Signal Tangerine Logistics Theme */
+  --sp-royal: #134e4a;
+  --sp-blue: #0f766e;
+  --sp-navy: #0e2a2b;
+  --sp-accent: #ea580c;
+  --sp-accent-hover: #c2410c;
+  --sp-tint: #e6f2f1;
+  --sp-border-tint: #b8d8d6;
+  --sp-success: #16a34a;
+  --sp-bg: #f4f7f6;
   --sp-surface: #ffffff;
-  --sp-border: #dce4f0;
+  --sp-border: #d5e2e0;
   --sp-text: #0f172a;
   --sp-muted: #475569;
-  --sp-shadow: 0 10px 28px rgba(30, 59, 138, 0.08);
-  --sp-shadow-hover: 0 16px 36px rgba(30, 59, 138, 0.14);
+  --sp-shadow: 0 10px 28px rgba(14, 42, 43, 0.08);
+  --sp-shadow-hover: 0 16px 36px rgba(14, 42, 43, 0.14);
 }
 
 *,
@@ -29,8 +29,8 @@ body {
   color: var(--sp-text);
   background-color: var(--sp-bg);
   background-image:
-    linear-gradient(to right, rgba(39, 67, 148, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(39, 67, 148, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(14, 42, 43, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 42, 43, 0.045) 1px, transparent 1px);
   background-size: 28px 28px;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
@@ -65,7 +65,7 @@ select {
   backdrop-filter: blur(10px);
   border-top: 3px solid var(--sp-royal);
   border-bottom: 1px solid var(--sp-border);
-  box-shadow: 0 4px 16px rgba(15, 37, 87, 0.06);
+  box-shadow: 0 4px 16px rgba(14, 42, 43, 0.06);
 }
 
 .sp-navbar::before {
@@ -107,7 +107,7 @@ select {
   font-weight: 800;
   font-size: 1.05rem;
   position: relative;
-  box-shadow: 0 6px 14px rgba(0, 102, 179, 0.25);
+  box-shadow: 0 6px 14px rgba(19, 78, 74, 0.25);
 }
 
 .sp-brand-mark::after {
@@ -216,9 +216,9 @@ select {
   inset: 0;
   background: linear-gradient(
     105deg,
-    rgba(15, 37, 87, 0.94) 0%,
-    rgba(30, 59, 138, 0.88) 54%,
-    rgba(0, 102, 179, 0.78) 100%
+    rgba(14, 42, 43, 0.95) 0%,
+    rgba(19, 78, 74, 0.88) 54%,
+    rgba(15, 118, 110, 0.78) 100%
   );
   z-index: 1;
 }
@@ -246,8 +246,8 @@ select {
   padding: 0.32rem 0.8rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(209, 216, 255, 0.35);
-  color: #e0e7ff;
+  border: 1px solid rgba(184, 216, 214, 0.35);
+  color: #e6f2f1;
   margin-bottom: 1rem;
 }
 
@@ -263,7 +263,7 @@ select {
   margin: 0 0 1.65rem;
   font-size: 0.98rem;
   line-height: 1.7;
-  color: #dbeafe;
+  color: #e6f2f1;
   max-width: 58ch;
 }
 
@@ -292,7 +292,7 @@ select {
 .sp-scalar-item {
   padding: 0.75rem 1rem;
   border-left: 3px solid var(--sp-accent);
-  background: rgba(15, 37, 87, 0.25);
+  background: rgba(14, 42, 43, 0.3);
   border-radius: 0 10px 10px 0;
 }
 
@@ -307,7 +307,7 @@ select {
 .sp-scalar-label {
   display: block;
   font-size: 0.76rem;
-  color: #dbeafe;
+  color: #e6f2f1;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-top: 0.18rem;
@@ -381,7 +381,7 @@ select {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(15, 37, 87, 0.32) 0%, rgba(0, 102, 179, 0.18) 100%);
+  background: linear-gradient(135deg, rgba(14, 42, 43, 0.35) 0%, rgba(19, 78, 74, 0.2) 100%);
   pointer-events: none;
   z-index: 1;
 }
@@ -393,7 +393,7 @@ select {
   bottom: 0;
   z-index: 2;
   padding: 1rem 1.2rem;
-  background: linear-gradient(to top, rgba(15, 37, 87, 0.94) 0%, rgba(15, 37, 87, 0.65) 65%, transparent 100%);
+  background: linear-gradient(to top, rgba(14, 42, 43, 0.94) 0%, rgba(14, 42, 43, 0.65) 65%, transparent 100%);
   color: #ffffff;
 }
 
@@ -415,7 +415,7 @@ select {
   border-top: 3px solid var(--sp-royal);
   border-radius: 12px;
   padding: 1rem;
-  box-shadow: 0 4px 14px rgba(15, 37, 87, 0.04);
+  box-shadow: 0 4px 14px rgba(14, 42, 43, 0.05);
 }
 
 .sp-footer {
@@ -461,7 +461,7 @@ select {
   width: 220px;
   height: 220px;
   border-radius: 999px;
-  background: radial-gradient(circle, rgba(241, 97, 38, 0.28) 0%, rgba(241, 97, 38, 0) 70%);
+  background: radial-gradient(circle, rgba(234, 88, 12, 0.28) 0%, rgba(234, 88, 12, 0) 70%);
   pointer-events: none;
 }
 
@@ -486,7 +486,7 @@ select {
 
 .sp-page-banner p {
   margin: 0;
-  color: #dbeafe;
+  color: #e6f2f1;
   font-size: 0.92rem;
   max-width: 60ch;
 }
@@ -581,7 +581,7 @@ select {
 .sp-select:focus {
   outline: none;
   border-color: var(--sp-blue);
-  box-shadow: 0 0 0 3px rgba(0, 102, 179, 0.14);
+  box-shadow: 0 0 0 3px rgba(19, 78, 74, 0.16);
 }
 
 /* Buttons */
@@ -611,7 +611,7 @@ select {
 .sp-btn-primary {
   background: var(--sp-accent);
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(241, 97, 38, 0.25);
+  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.26);
 }
 
 .sp-btn-primary:hover:not(:disabled) {
@@ -676,7 +676,7 @@ select {
 
 .sp-parcel-top {
   padding: 0.9rem 1.1rem;
-  background: linear-gradient(90deg, #f8faff 0%, #eef2ff 100%);
+  background: linear-gradient(90deg, #f4f9f8 0%, #e6f2f1 100%);
   border-bottom: 1px solid var(--sp-border);
   display: flex;
   align-items: center;
@@ -747,7 +747,7 @@ select {
 .sp-parcel-footer {
   padding: 0.85rem 1.1rem;
   border-top: 1px solid var(--sp-border);
-  background: #fafcff;
+  background: #f8fbfa;
   display: flex;
   align-items: center;
   justify-content: space-between;
