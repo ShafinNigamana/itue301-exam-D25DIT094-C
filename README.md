@@ -114,3 +114,45 @@ Measured locally against `GET /api/v1/hubs` (cache invalidated between MISS runs
 
 ### Multi-Instance Scaling Analysis (Task 5)
 Running 3 backend instances behind a load balancer breaks both in-process `node-cache` and in-process `EventEmitter` because each Node process maintains isolated memory, meaning `cache.del()` on one instance leaves stale hub data in the other two instances until TTL expiry, and background parcel events are invisible to other instances or lost if that process restarts. To adhere to stateless service design—where no ephemeral runtime state lives inside individual API containers—`node-cache` should be replaced with a centralized **Redis** cache (providing consistent cross-instance invalidation), and the in-process `EventEmitter` should be replaced with an external message broker/job queue such as **BullMQ (Redis)** or **RabbitMQ** for durable, horizontally scalable worker processing.
+
+---
+
+## Screenshots
+
+### Frontend UI
+**Landing Portal & Sign In**  
+![Landing Page](screenshots/landing-page.png)
+
+**Book Parcel Page (Live Render-Derived Tariff Estimator)**  
+![Book Parcel Page](screenshots/book-parcel.png)
+
+**My Parcels Page (`ParcelCard` Status Badges & Filter)**  
+![My Parcels Page](screenshots/my-parcels.png)
+
+**Lazy-Loaded Agent Panel**  
+![Agent Panel](screenshots/agent-panel.png)
+
+### Backend API, Caching & Async Processing
+**Book Parcel (`POST /api/v1/parcels` → `201 Created`)**  
+![Postman 201 Created](screenshots/postman-201-parcel.png)
+
+**Database Error Mapping (`400 ValidationError` & `409 Duplicate Key`)**  
+![Postman 400 ValidationError](screenshots/postman-400-validation.png)  
+![Postman 409 Conflict](screenshots/postman-409-duplicate.png)
+
+**Hub Caching Headers (`X-Cache: MISS` then `HIT`)**  
+![Postman X-Cache MISS](screenshots/postman-cache-miss.png)  
+![Postman X-Cache HIT](screenshots/postman-cache-hit.png)
+
+**Event-Driven Notification (`POST` logged before `[NOTIFY] done`)**  
+![Backend Console Log](screenshots/console-notify-async.png)
+
+### Build Chunk & Database Verification
+**Vite Production Build (`AgentPanel` Separate Chunk)**  
+![Vite Build Output](screenshots/build-agent-chunk.png)
+
+**DevTools Network Tab (`AgentPanel` Lazy Chunk Load)**  
+![DevTools Network Tab](screenshots/slow-network-chunk.jpg)
+
+**MongoDB Compass (`swiftparcel.Parcel` Collection)**  
+![MongoDB Compass Parcel Document](screenshots/mongodb-compass-parcel.jpg)
