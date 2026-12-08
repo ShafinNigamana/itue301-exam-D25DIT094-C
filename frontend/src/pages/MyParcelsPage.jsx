@@ -106,7 +106,7 @@ export default function MyParcelsPage() {
         <div>
           <span className="sp-banner-kicker">Customer Consignments</span>
           <h1>My Parcels</h1>
-          <p>Live consignments fetched from SwiftParcel backend with client-side status filtering.</p>
+          <p>Review your active consignments, filter by delivery stage, and manage bookings.</p>
         </div>
         <Link to="/book" className="sp-btn sp-btn-primary">
           + Book New Parcel

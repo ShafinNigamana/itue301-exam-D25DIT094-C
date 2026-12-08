@@ -126,7 +126,7 @@ export default function BookParcelPage() {
         <section className="sp-card">
           <div className="sp-card-header-strip">
             <h2>Shipment Details</h2>
-            <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>Connected to MongoDB</span>
+            <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>Tariff Verified</span>
           </div>
 
           <form onSubmit={handleSubmit} style={{ padding: '1.5rem' }}>
@@ -157,7 +157,7 @@ export default function BookParcelPage() {
                 {hubsLoading ? (
                   <option value="">Loading regional hubs…</option>
                 ) : hubs.length === 0 ? (
-                  <option value="">No hubs found (run backend seed)</option>
+                  <option value="">No hubs currently available</option>
                 ) : (
                   hubs.map((hub) => (
                     <option key={hub._id} value={hub._id}>

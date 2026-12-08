@@ -15,64 +15,52 @@ export default function NavBar() {
   const isActive = (path) => (location.pathname === path ? 'sp-nav-link active' : 'sp-nav-link');
 
   return (
-    <header>
-      <div className="sp-utility-bar">
-        <div className="sp-utility-inner">
-          <span className="sp-utility-badge">
-            <span className="sp-pulse-dot" />
-            SwiftParcel Regional Courier &amp; Tracking System
-          </span>
-          <span>Tariff: ₹50 Base + ₹20/kg · Express 1.5× · Weight Limit 0.1–30 kg</span>
-        </div>
-      </div>
+    <nav className="sp-navbar" aria-label="Primary Navigation">
+      <div className="sp-nav-inner">
+        <Link to={token ? (role === 'agent' ? '/agent' : '/my-parcels') : '/'} className="sp-brand">
+          <SwiftParcelLogo />
+        </Link>
 
-      <nav className="sp-navbar" aria-label="Primary Navigation">
-        <div className="sp-nav-inner">
-          <Link to={token ? (role === 'agent' ? '/agent' : '/my-parcels') : '/'} className="sp-brand">
-            <SwiftParcelLogo />
+        <div className="sp-nav-links">
+          <Link to="/" className={isActive('/')}>
+            {token ? 'Portal Home' : 'Login'}
           </Link>
 
-          <div className="sp-nav-links">
-            <Link to="/" className={isActive('/')}>
-              {token ? 'Portal Home' : 'Login'}
-            </Link>
-
-            {token && role !== 'agent' && (
-              <>
-                <Link to="/book" className={isActive('/book')}>
-                  Book Parcel
-                </Link>
-                <Link to="/my-parcels" className={isActive('/my-parcels')}>
-                  My Parcels
-                </Link>
-              </>
-            )}
-
-            {token && role === 'agent' && (
-              <Link to="/agent" className={isActive('/agent')}>
-                Agent Panel
+          {token && role !== 'agent' && (
+            <>
+              <Link to="/book" className={isActive('/book')}>
+                Book Parcel
               </Link>
-            )}
+              <Link to="/my-parcels" className={isActive('/my-parcels')}>
+                My Parcels
+              </Link>
+            </>
+          )}
 
-            {token && (
-              <div className="sp-nav-user">
-                <span className="sp-role-chip">{role || 'customer'}</span>
-                <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--sp-navy)' }}>
-                  {customer?.name || 'User'}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="sp-btn sp-btn-outline"
-                  style={{ padding: '0.4rem 0.8rem', fontSize: '0.82rem' }}
-                >
-                  Logout
-                </button>
-              </div>
-            )}
-          </div>
+          {token && role === 'agent' && (
+            <Link to="/agent" className={isActive('/agent')}>
+              Agent Panel
+            </Link>
+          )}
+
+          {token && (
+            <div className="sp-nav-user">
+              <span className="sp-role-chip">{role || 'customer'}</span>
+              <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--sp-navy)' }}>
+                {customer?.name || 'User'}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="sp-btn sp-btn-outline"
+                style={{ padding: '0.4rem 0.8rem', fontSize: '0.82rem' }}
+              >
+                Logout
+              </button>
+            </div>
+          )}
         </div>
-      </nav>
-    </header>
+      </div>
+    </nav>
   );
 }

@@ -68,7 +68,7 @@ export default function AgentPanel() {
     <main className="sp-container">
       <section className="sp-page-banner">
         <div>
-          <span className="sp-banner-kicker">Operations &amp; Dispatch Console (Lazy Loaded)</span>
+          <span className="sp-banner-kicker">Operations &amp; Dispatch Console</span>
           <h1>Agent Panel</h1>
           <p>
             Signed in as {customer?.name || 'Agent'} ({role || 'agent'}) — manage parcel dispatch updates and hub status.
@@ -88,7 +88,7 @@ export default function AgentPanel() {
               <code>booked → in-transit → out-for-delivery → delivered</code>).
             </p>
             <div className="sp-alert sp-alert-info" style={{ marginBottom: 0 }}>
-              Route chunk loaded dynamically via <code>React.lazy</code> + <code>Suspense</code>.
+              Dispatch status workflow ready for agent parcel updates.
             </div>
           </div>
         </section>
@@ -96,7 +96,7 @@ export default function AgentPanel() {
         <section className="sp-card">
           <div className="sp-card-header-strip">
             <h3>Regional Hub Operational Controls</h3>
-            <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>Cache Invalidating Controls</span>
+            <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>Hub Availability Controls</span>
           </div>
           <div style={{ padding: '1.25rem' }}>
             {statusMessage && <div className="sp-alert sp-alert-info">{statusMessage}</div>}

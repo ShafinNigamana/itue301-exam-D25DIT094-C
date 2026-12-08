@@ -56,48 +56,26 @@ select {
   font-family: inherit;
 }
 
-/* Header & Institutional Utility Strip */
-.sp-utility-bar {
-  background: linear-gradient(90deg, var(--sp-navy) 0%, var(--sp-royal) 100%);
-  color: #e2e8f0;
-  font-size: 0.78rem;
-  border-bottom: 2px solid var(--sp-accent);
-}
-
-.sp-utility-inner {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0.45rem 1.25rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.sp-utility-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-weight: 500;
-}
-
-.sp-pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background-color: var(--sp-success);
-  box-shadow: 0 0 0 3px rgba(61, 177, 102, 0.28);
-}
-
+/* Sticky Navigation Header */
 .sp-navbar {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(10px);
+  border-top: 3px solid var(--sp-royal);
   border-bottom: 1px solid var(--sp-border);
-  box-shadow: 0 4px 16px rgba(15, 37, 87, 0.05);
+  box-shadow: 0 4px 16px rgba(15, 37, 87, 0.06);
+}
+
+.sp-navbar::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 0;
+  width: 28%;
+  height: 3px;
+  background: var(--sp-accent);
 }
 
 .sp-nav-inner {

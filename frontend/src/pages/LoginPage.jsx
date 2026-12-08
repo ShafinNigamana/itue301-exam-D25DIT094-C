@@ -8,7 +8,7 @@ const LIFECYCLE_STAGES = [
     step: '01',
     status: 'booked',
     title: 'Parcel Booked',
-    detail: 'Created from an operational origin hub with server-computed charge and SP tracking ID. Owner cancellation permitted.',
+    detail: 'Created from an operational origin hub with verified fare and tracking ID. Owner cancellation permitted.',
   },
   {
     step: '02',
@@ -26,7 +26,7 @@ const LIFECYCLE_STAGES = [
     step: '04',
     status: 'delivered',
     title: 'Delivered',
-    detail: 'Final state reached; status progression locks cleanly in MongoDB.',
+    detail: 'Final state reached; consignment delivery completed and closed.',
   },
 ];
 
@@ -61,11 +61,11 @@ export default function LoginPage() {
         if (res.ok && Array.isArray(res.data?.data)) {
           setHubs(res.data.data);
         } else {
-          setHubsError('Unable to fetch hub status from API.');
+          setHubsError('Unable to load regional hubs right now.');
         }
       } catch {
         if (active) {
-          setHubsError('Backend API is offline. Start Express on port 5000 to view live hubs.');
+          setHubsError('Unable to load regional hubs right now.');
         }
       } finally {
         if (active) {
@@ -176,9 +176,8 @@ export default function LoginPage() {
               Transparent Parcel Booking, Live Tracking &amp; Role-Safe Dispatch.
             </h1>
             <p className="sp-hero-copy">
-              Built to replace manual phone bookings and shared spreadsheets: customers calculate exact tariffs and
-              track shipments in real time, delivery agents advance statuses forward-only, and hub listings are
-              cached in memory for rapid reads.
+              Book regional shipments from verified operational hubs, review transparent tariffs upfront, and track
+              every consignment smoothly from dispatch to doorstep delivery.
             </p>
             <div className="sp-hero-actions">
               <a href="#hub-network" className="sp-btn sp-btn-primary">
@@ -355,7 +354,7 @@ export default function LoginPage() {
                       gap: '0.5rem',
                     }}
                   >
-                    <span style={{ fontSize: '0.76rem', color: 'var(--sp-muted)' }}>Seeded demo credentials:</span>
+                    <span style={{ fontSize: '0.76rem', color: 'var(--sp-muted)' }}>Quick sign-in:</span>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                       <button
                         type="button"
@@ -408,7 +407,7 @@ export default function LoginPage() {
       <section className="sp-section" id="dispatch-policy">
         <div className="sp-section-head">
           <div>
-            <span className="sp-section-eyebrow">System Architecture &amp; Workflow</span>
+            <span className="sp-section-eyebrow">Dispatch Workflow</span>
             <h2 className="sp-section-title">How SwiftParcel Moves Consignments</h2>
           </div>
         </div>
@@ -418,11 +417,10 @@ export default function LoginPage() {
             <img src="/images/warehouse-hub.jpg" alt="Regional parcel sorting floor and storage racks" />
             <div className="sp-photo-caption">
               <strong className="font-display" style={{ display: 'block', fontSize: '1.05rem' }}>
-                Verified Origin Intake &amp; Automated Server Pricing
+                Verified Origin Intake &amp; Transparent Pricing
               </strong>
               <span style={{ fontSize: '0.84rem', color: '#dbeafe' }}>
-                Bookings validate hub readiness in MongoDB and emit asynchronous dispatch notifications without blocking
-                the API response.
+                Every consignment originates from a verified operational hub with instant booking confirmation.
               </span>
             </div>
           </div>
@@ -450,23 +448,23 @@ export default function LoginPage() {
       <section className="sp-section" id="hub-network" style={{ paddingTop: '0.5rem' }}>
         <div className="sp-section-head">
           <div>
-            <span className="sp-section-eyebrow">Live MongoDB Directory (Cached 60s TTL)</span>
+            <span className="sp-section-eyebrow">Regional Network</span>
             <h2 className="sp-section-title">Regional Dispatch Hubs</h2>
           </div>
-          <span className="sp-role-chip">Source: GET /api/v1/hubs</span>
+          <span className="sp-role-chip">Active Service Hubs</span>
         </div>
 
         {hubsLoading ? (
           <div className="sp-card" style={{ padding: '1.75rem', textAlign: 'center' }} role="status">
             <p className="font-display" style={{ margin: 0, color: 'var(--sp-royal)', fontWeight: 700 }}>
-              Loading live hubs from Express API…
+              Loading regional hubs…
             </p>
           </div>
         ) : hubsError ? (
           <div className="sp-alert sp-alert-error">{hubsError}</div>
         ) : hubs.length === 0 ? (
           <div className="sp-card" style={{ padding: '1.75rem', textAlign: 'center', color: 'var(--sp-muted)' }}>
-            No hubs seeded yet. Run <code>npm run seed</code> inside <code>backend/</code>.
+            No hubs are currently available.
           </div>
         ) : (
           <div className="sp-hub-grid">
@@ -499,27 +497,26 @@ export default function LoginPage() {
         <div className="sp-split-grid">
           <div className="sp-card">
             <div className="sp-card-header-strip">
-              <h3>Dispatch Circular &amp; System Rules</h3>
-              <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>API v1 Policy</span>
+              <h3>Dispatch Circular &amp; Service Rules</h3>
+              <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>Dispatch Policy</span>
             </div>
             <div style={{ padding: '1.35rem', fontSize: '0.9rem', color: 'var(--sp-muted)', lineHeight: 1.7 }}>
               <ul style={{ margin: 0, paddingLeft: '1.2rem', display: 'grid', gap: '0.6rem' }}>
                 <li>
-                  <strong>Pricing Formula:</strong> <code>charge = Math.round((50 + 20 × weightKg) × multiplier)</code>{' '}
-                  where standard = <code>1.0</code> and express = <code>1.5</code> (always recomputed server-side).
+                  <strong>Transparent Pricing:</strong> ₹50 base fee plus ₹20 per kg, multiplied by 1.5× for Express
+                  service and rounded to the nearest rupee.
                 </li>
                 <li>
-                  <strong>Operational Hub Enforcement:</strong> Booking from a hub marked{' '}
-                  <code>isOperational: false</code> returns HTTP <code>400</code>.
+                  <strong>Operational Hub Check:</strong> Bookings are accepted only from hubs currently marked
+                  operational.
                 </li>
                 <li>
-                  <strong>Role Separation:</strong> Public registration creates <code>customer</code> accounts only;{' '}
-                  <code>agent</code> accounts manage hub status and forward parcel transitions via lazy-loaded{' '}
-                  <code>/agent</code>.
+                  <strong>Portal Access:</strong> Customers book and track shipments online, while delivery agents
+                  manage hub availability and consignment dispatch updates.
                 </li>
                 <li>
-                  <strong>Cancellation Policy:</strong> Only parcel owners can cancel, and only while status is{' '}
-                  <code>booked</code>.
+                  <strong>Cancellation Window:</strong> Shipments may be cancelled by the booking owner while still in{' '}
+                  <code>booked</code> status.
                 </li>
               </ul>
             </div>
@@ -550,7 +547,7 @@ export default function LoginPage() {
             <strong className="font-display" style={{ color: '#ffffff', fontSize: '1rem' }}>
               SwiftParcel
             </strong>{' '}
-            — Courier Booking &amp; Tracking System (ITUE301 Set A)
+            — Regional Courier Booking &amp; Tracking
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.1rem' }}>
             <a href="#portal-access">Portal Login</a>
