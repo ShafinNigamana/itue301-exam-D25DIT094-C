@@ -16,3 +16,6 @@ build/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Local study notes (not committed)
+docs/

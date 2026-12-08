@@ -85,7 +85,10 @@ npm run dev
 *(Sections below will be updated as Tasks 2, 3, and 5 are implemented and measured.)*
 
 ### Richardson Maturity Model (Task 3)
-- Pending Task 3 implementation.
+**Level Reached: Level 2 (HTTP Verbs & Status Codes)**
+
+1. The API exposes resource-oriented URIs (`/api/v1/auth`, `/api/v1/hubs`, `/api/v1/parcels`) paired with semantic HTTP methods (`GET` for reads, `POST` for creation, `PATCH` for partial state updates) and standard status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`).
+2. It does not reach Level 3 because JSON responses do not embed HATEOAS hypermedia links (`_links`) to drive client state transitions.
 
 ### Bundle Size Comparison — Lazy Loading Evidence (Task 2)
 - Pending Task 2 implementation and build measurement.
