@@ -20,9 +20,9 @@ export default function NavBar() {
         <div className="sp-utility-inner">
           <span className="sp-utility-badge">
             <span className="sp-pulse-dot" />
-            SwiftParcel Regional Courier Network · Gujarat Corridor
+            SwiftParcel Regional Courier &amp; Tracking System
           </span>
-          <span>Dispatch Desk: 09:00 – 21:00 IST · Standard &amp; Express 1.5x</span>
+          <span>Tariff: ₹50 Base + ₹20/kg · Express 1.5× · Weight Limit 0.1–30 kg</span>
         </div>
       </div>
 

@@ -154,7 +154,7 @@ select {
 
 .sp-brand-sub {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: var(--sp-muted);
   letter-spacing: 0.04em;
@@ -211,6 +211,251 @@ select {
   max-width: 1240px;
   margin: 0 auto;
   padding: 2rem 1.25rem 3.5rem;
+}
+
+/* Landing Hero (Full-Width Scrim + Portal Split) */
+.sp-landing-hero {
+  position: relative;
+  background-color: var(--sp-navy);
+  color: #ffffff;
+  overflow: hidden;
+  border-bottom: 4px solid var(--sp-accent);
+}
+
+.sp-landing-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(0.85) contrast(1.06);
+  z-index: 0;
+}
+
+.sp-landing-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    rgba(15, 37, 87, 0.94) 0%,
+    rgba(30, 59, 138, 0.88) 54%,
+    rgba(0, 102, 179, 0.78) 100%
+  );
+  z-index: 1;
+}
+
+.sp-landing-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 3.5rem;
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 2.25rem;
+  align-items: center;
+}
+
+.sp-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.32rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(209, 216, 255, 0.35);
+  color: #e0e7ff;
+  margin-bottom: 1rem;
+}
+
+.sp-hero-title {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.sp-hero-copy {
+  margin: 0 0 1.65rem;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: #dbeafe;
+  max-width: 58ch;
+}
+
+.sp-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+/* Key Scalars Band */
+.sp-scalars-band {
+  background: linear-gradient(90deg, var(--sp-royal) 0%, var(--sp-blue) 100%);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.sp-scalars-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.sp-scalar-item {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--sp-accent);
+  background: rgba(15, 37, 87, 0.25);
+  border-radius: 0 10px 10px 0;
+}
+
+.sp-scalar-value {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.sp-scalar-label {
+  display: block;
+  font-size: 0.76rem;
+  color: #dbeafe;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.18rem;
+}
+
+/* Landing Section Headers */
+.sp-section {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+
+.sp-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.65rem;
+}
+
+.sp-section-eyebrow {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sp-accent);
+  margin-bottom: 0.3rem;
+}
+
+.sp-section-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  font-weight: 800;
+  color: var(--sp-navy);
+  position: relative;
+  padding-bottom: 0.5rem;
+}
+
+.sp-section-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 56px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sp-accent) 0%, var(--sp-blue) 100%);
+}
+
+/* Framed Real Photography */
+.sp-photo-frame {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--sp-border);
+  box-shadow: var(--sp-shadow);
+  background: var(--sp-navy);
+}
+
+.sp-photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.78) contrast(1.06);
+}
+
+.sp-photo-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(15, 37, 87, 0.32) 0%, rgba(0, 102, 179, 0.18) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sp-photo-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 1rem 1.2rem;
+  background: linear-gradient(to top, rgba(15, 37, 87, 0.94) 0%, rgba(15, 37, 87, 0.65) 65%, transparent 100%);
+  color: #ffffff;
+}
+
+.sp-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.15rem;
+}
+
+.sp-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.sp-flow-step {
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-top: 3px solid var(--sp-royal);
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 4px 14px rgba(15, 37, 87, 0.04);
+}
+
+.sp-footer {
+  background: var(--sp-navy);
+  color: #cbd5e1;
+  border-top: 4px solid var(--sp-accent);
+  padding: 2.25rem 1.25rem;
+}
+
+.sp-footer-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  font-size: 0.84rem;
 }
 
 /* Institutional Hero Banner / Section Header */
@@ -274,6 +519,7 @@ select {
   border: 1px solid var(--sp-border);
   border-radius: 14px;
   box-shadow: var(--sp-shadow);
+  color: var(--sp-text);
 }
 
 .sp-card-header-strip {
@@ -309,8 +555,20 @@ select {
   gap: 1.25rem;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
+  .sp-landing-hero-inner,
   .sp-split-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sp-scalars-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .sp-scalars-inner,
+  .sp-flow-grid {
     grid-template-columns: 1fr;
   }
 }
@@ -399,6 +657,16 @@ select {
 
 .sp-btn-outline:hover:not(:disabled) {
   background: var(--sp-tint);
+}
+
+.sp-btn-ghost-light {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+
+.sp-btn-ghost-light:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
 }
 
 .sp-btn-danger {
